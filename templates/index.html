@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioGuard AI — Heart Disease Risk Predictor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #06090e;
+            --card-bg: rgba(17, 24, 39, 0.72);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --input-bg: rgba(9, 13, 22, 0.85);
+            --input-border: rgba(148, 163, 184, 0.18);
+            --accent: #84cc16;
+            --accent-glow: rgba(132, 204, 22, 0.35);
+            --danger: #f43f5e;
+            --danger-glow: rgba(244, 63, 94, 0.35);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 18px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Ambient animated background orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(110px);
+            opacity: 0.45;
+            z-index: 0;
+            pointer-events: none;
+            animation: floatOrb 14s ease-in-out infinite alternate;
+        }
+        .orb-1 {
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(132, 204, 22, 0.45), transparent 70%);
+            top: -120px;
+            left: -100px;
+        }
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.35), transparent 70%);
+            bottom: -100px;
+            right: -80px;
+            animation-delay: -5s;
+        }
+        .orb-3 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.22), transparent 70%);
+            top: 40%;
+            left: 60%;
+            animation-delay: -9s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.12); }
+        }
+
+        /* Main Glass Container */
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 720px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            padding: 36px 40px;
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            animation: cardEnter 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes cardEnter {
+            from { opacity: 0; transform: translateY(28px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 56px;
+            height: 56px;
+            border-radius: 16px;
+            background: rgba(132, 204, 22, 0.12);
+            border: 1px solid rgba(132, 204, 22, 0.3);
+            margin-bottom: 14px;
+            box-shadow: 0 0 24px rgba(132, 204, 22, 0.2);
+        }
+        .heart-icon {
+            width: 28px;
+            height: 28px;
+            fill: var(--accent);
+            animation: heartbeat 1.8s ease-in-out infinite;
+        }
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            14% { transform: scale(1.18); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.12); }
+            70% { transform: scale(1); }
+        }
+        .header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .header h1 span {
+            color: var(--accent);
+        }
+        .header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px 20px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            animation: fadeUp 0.55s ease backwards;
+        }
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            font-size: 12.5px;
+            font-weight: 500;
+            color: #cbd5e1;
+            letter-spacing: 0.2px;
+        }
+        .hint {
+            color: var(--text-muted);
+            font-weight: 400;
+            font-size: 11px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--input-border);
+            background: var(--input-bg);
+            color: var(--text-main);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+        input:hover, select:hover {
+            border-color: rgba(132, 204, 22, 0.4);
+        }
+        input:focus, select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(132, 204, 22, 0.16);
+            transform: translateY(-1px);
+        }
+
+        select option {
+            background: #0f172a;
+            color: var(--text-main);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            grid-column: span 2;
+            margin-top: 10px;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #84cc16 0%, #65a30d 100%);
+            color: #06090e;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.25s ease;
+            box-shadow: 0 8px 24px rgba(132, 204, 22, 0.28);
+        }
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+            transition: left 0.55s ease;
+        }
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(132, 204, 22, 0.4);
+        }
+        .btn-submit:hover::before {
+            left: 100%;
+        }
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Result Card */
+        .result-card {
+            margin-top: 28px;
+            padding: 22px 24px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--card-border);
+            animation: resultPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .result-card.high-risk {
+            border-color: rgba(244, 63, 94, 0.45);
+            box-shadow: 0 0 30px rgba(244, 63, 94, 0.14);
+        }
+        .result-card.low-risk {
+            border-color: rgba(132, 204, 22, 0.45);
+            box-shadow: 0 0 30px rgba(132, 204, 22, 0.14);
+        }
+        @keyframes resultPop {
+            from { opacity: 0; transform: scale(0.95) translateY(12px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .status-pill {
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+        .high-risk .status-pill {
+            background: rgba(244, 63, 94, 0.15);
+            color: #fb7185;
+            border: 1px solid rgba(244, 63, 94, 0.3);
+        }
+        .low-risk .status-pill {
+            background: rgba(132, 204, 22, 0.15);
+            color: #a3e635;
+            border: 1px solid rgba(132, 204, 22, 0.3);
+        }
+        .risk-value {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .high-risk .risk-value { color: #fb7185; }
+        .low-risk .risk-value { color: #a3e635; }
+
+        .result-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            transition: width 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .high-risk .progress-fill {
+            background: linear-gradient(90deg, #f97316, #f43f5e);
+            box-shadow: 0 0 12px var(--danger-glow);
+        }
+        .low-risk .progress-fill {
+            background: linear-gradient(90deg, #10b981, #84cc16);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        .result-note {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Stagger form field entry */
+        .form-group:nth-child(1) { animation-delay: 0.05s; }
+        .form-group:nth-child(2) { animation-delay: 0.09s; }
+        .form-group:nth-child(3) { animation-delay: 0.13s; }
+        .form-group:nth-child(4) { animation-delay: 0.17s; }
+        .form-group:nth-child(5) { animation-delay: 0.21s; }
+        .form-group:nth-child(6) { animation-delay: 0.25s; }
+        .form-group:nth-child(7) { animation-delay: 0.29s; }
+        .form-group:nth-child(8) { animation-delay: 0.33s; }
+        .form-group:nth-child(9) { animation-delay: 0.37s; }
+        .form-group:nth-child(10) { animation-delay: 0.41s; }
+        .form-group:nth-child(11) { animation-delay: 0.45s; }
+
+        /* Mobile responsive */
+        @media (max-width: 600px) {
+            .container { padding: 26px 20px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width, .btn-submit { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo-badge">
+                <svg class="heart-icon" viewBox="0 0 24 24">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+            </div>
+            <h1>CardioGuard <span>AI</span></h1>
+            <p>Enter patient clinical parameters to estimate heart disease risk using KNN</p>
+        </div>
+
+        <form method="POST" class="form-grid" id="predictForm">
+            <div class="form-group">
+                <label>Age <span class="hint">(years)</span></label>
+                <input type="number" name="Age" min="1" max="120" value="50" required>
+            </div>
+
+            <div class="form-group">
+                <label>Sex</label>
+                <select name="Sex">
+                    <option value="M">Male</option>
+                    <option value="F">Female</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Chest Pain Type</label>
+                <select name="ChestPainType">
+                    <option value="ATA">ATA — Atypical Angina</option>
+                    <option value="NAP">NAP — Non-Anginal Pain</option>
+                    <option value="ASY">ASY — Asymptomatic</option>
+                    <option value="TA">TA — Typical Angina</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Resting BP <span class="hint">(mm Hg)</span></label>
+                <input type="number" name="RestingBP" min="50" max="260" value="130" required>
+            </div>
+
+            <div class="form-group">
+                <label>Cholesterol <span class="hint">(mg/dL)</span></label>
+                <input type="number" name="Cholesterol" min="50" max="700" value="220" required>
+            </div>
+
+            <div class="form-group">
+                <label>Fasting Blood Sugar <span class="hint">(&gt; 120 mg/dL)</span></label>
+                <select name="FastingBS">
+                    <option value="0">No (≤ 120 mg/dL)</option>
+                    <option value="1">Yes (&gt; 120 mg/dL)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Resting ECG</label>
+                <select name="RestingECG">
+                    <option value="Normal">Normal</option>
+                    <option value="ST">ST — Wave Abnormality</option>
+                    <option value="LVH">LVH — Hypertrophy</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Max Heart Rate <span class="hint">(bpm)</span></label>
+                <input type="number" name="MaxHR" min="50" max="250" value="150" required>
+            </div>
+
+            <div class="form-group">
+                <label>Exercise-Induced Angina</label>
+                <select name="ExerciseAngina">
+                    <option value="N">No</option>
+                    <option value="Y">Yes</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Oldpeak <span class="hint">(ST depression)</span></label>
+                <input type="number" step="0.1" name="Oldpeak" min="-3" max="10" value="1.0" required>
+            </div>
+
+            <div class="form-group full-width">
+                <label>ST Slope</label>
+                <select name="ST_Slope">
+                    <option value="Up">Up — Upsloping</option>
+                    <option value="Flat">Flat — Flat Slope</option>
+                    <option value="Down">Down — Downsloping</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-submit" id="submitBtn">
+                Analyze Heart Risk →
+            </button>
+        </form>
+
+        {% if prediction %}
+        <div class="result-card {{ 'high-risk' if 'High' in prediction else 'low-risk' }}" id="resultCard">
+            <div class="result-header">
+                <span class="status-pill">{{ 'HIGH RISK DETECTED' if 'High' in prediction else 'LOW RISK PROFILE' }}</span>
+                <span class="risk-value">{{ risk }}%</span>
+            </div>
+            <div class="result-title">{{ prediction }}</div>
+            <div class="progress-track">
+                <div class="progress-fill" data-risk="{{ risk }}"></div>
+            </div>
+            <p class="result-note">
+                Estimated probability from your tuned KNN model (5-fold CV F1: 0.879). For educational and project demonstration purposes only — not a medical diagnosis.
+            </p>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Smooth progress bar fill animation on result load
+        window.addEventListener('DOMContentLoaded', () => {
+            const fill = document.querySelector('.progress-fill');
+            if (fill) {
+                const target = fill.getAttribute('data-risk');
+                setTimeout(() => {
+                    fill.style.width = target + '%';
+                }, 120);
+                document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+
+        // Subtle loading text on submit
+        const form = document.getElementById('predictForm');
+        const btn = document.getElementById('submitBtn');
+        form.addEventListener('submit', () => {
+            btn.textContent = 'Analyzing...';
+            btn.style.opacity = '0.85';
+        });
+    </script>
+</body>
+</html>
